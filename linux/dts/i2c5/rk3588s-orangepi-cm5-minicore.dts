@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+/dts-v1/;
+
+#include "rk3588s-orangepi-cm5-minicore.dtsi"
+#include "rk3588s-orangepi-cm5-minicore-i2c5.dtsi"
+#include "rk3588s-orangepi-cm5-gpu.dtsi"

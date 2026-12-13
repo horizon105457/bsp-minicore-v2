@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * MiniCore 30-pin CAM1: user-confirmed OV13855, four data lanes.
+ * Resource map: Orange Pi f6eedab0cbe9 CM5 Tablet camera1, adapted to 6.12.
+ * The module's internal rails, lens and VCM are not identified. Do not
+ * misrepresent the connector's 3.3V as AVDD/DOVDD/DVDD or select an IQ file.
+ */
+&csi2_dphy0_hw { status = "okay"; };
+&csi2_dphy0 {
+	status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			cam1_dphy_in: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&cam1_sensor_out>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			cam1_dphy_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&cam1_csi_in>;
+			};
+		};
+	};
+};
+
+&i2c1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c1m2_xfer>;
+	ov13855_cam1: camera@36 {
+		compatible = "ovti,ov13855";
+		status = "okay";
+		reg = <0x36>;
+		clocks = <&cru CLK_MIPI_CAMARAOUT_M1>;
+		clock-names = "xvclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&mipim1_camera1_clk>;
+		/* Driver logical 1 releases reset/PWDN, matching official CAM1. */
+		reset-gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_HIGH>;
+		pwdn-gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_HIGH>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "OV13855-module-unidentified";
+		rockchip,camera-module-lens-name = "unidentified";
+		port {
+			cam1_sensor_out: endpoint {
+				remote-endpoint = <&cam1_dphy_in>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+	};
+};
+
+&mipi2_csi2 {
+	status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			cam1_csi_in: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&cam1_dphy_out>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			cam1_csi_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&cam1_cif_in>;
+			};
+		};
+	};
+};
+
+&rkcif_mipi_lvds2 {
+	status = "okay";
+	port {
+		cam1_cif_in: endpoint {
+			remote-endpoint = <&cam1_csi_out>;
+		};
+	};
+};
+
+&rkcif_mipi_lvds2_sditf {
+	status = "okay";
+	port {
+		cam1_sditf_out: endpoint {
+			remote-endpoint = <&cam1_isp_in>;
+		};
+	};
+};
+
+&rkisp0_vir1 {
+	status = "okay";
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		cam1_isp_in: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&cam1_sditf_out>;
+		};
+	};
+};
+
+&rkcif { status = "okay"; };
+&rkcif_mmu { status = "okay"; };
+&rkisp0 { status = "okay"; };
+&isp0_mmu { status = "okay"; };
