@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+SUBSYSTEM=="iio", KERNEL=="iio:device*", KERNELS=="5-0068", ATTR{name}=="icm45686", GROUP="robot-imu", MODE="0660", SYMLINK+="robot-imu"
