@@ -4,6 +4,14 @@ Board inputs for the RK3588S CM5 module and MiniCore v2 carrier. The
 Linux and U-Boot source trees remain separate upstream inputs. This repo
 contains no kernel tree, binary firmware, product policy or runtime loader.
 
+## Carrier-only integration
+
+For the shared RK3588 kernel, RoboForge supplies the CM5 core DTSIs and
+the CM5 U-Boot target. Only the MiniCore DTB build consumes this repository.
+Use the `linux/dts/*-minicore*.dtsi` fragments and the Kbuild and DTS of
+one selected mux directory. Let extlinux supply the kernel command line.
+The other files below remain for earlier standalone consumers.
+
 ## Linux
 
 Use the Rockchip 6.12.69 tree at `008bd5ef4fac` with the RoboForge

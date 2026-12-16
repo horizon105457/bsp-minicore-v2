@@ -8,6 +8,11 @@
 #include "rk3588s-orangepi-cm5.dtsi"
 #include <dt-bindings/display/rockchip_vop.h>
 
+/* The bootloader supplies the root device and runtime policy. */
+&chosen {
+	/delete-property/ bootargs;
+};
+
 / {
 	model = "OrangePi CM5 on MiniCore";
 	compatible = "orangepi,cm5-minicore", "rockchip,rk3588s";
