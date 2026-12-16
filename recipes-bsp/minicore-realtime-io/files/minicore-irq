@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+action=$1 cpu=$2 priority=$3
+# Match the full IRQ action. The kernel truncates the thread name.
+number=$(awk -v name="$action" '$NF == name && $1 ~ /^[0-9]+:$/ {sub(/:$/, "", $1); print $1}' /proc/interrupts)
+case "$number" in
+    ''|*[!0-9]*) echo "Expected a single IRQ for $action" >&2; exit 1 ;;
+esac
+thread=$(ps -e -o pid=,comm= | awk -v prefix="irq/$number-" 'index($2, prefix) == 1 {print $1}')
+case "$thread" in
+    ''|*[!0-9]*) echo "Expected a single IRQ thread for $action" >&2; exit 1 ;;
+esac
+printf '%s\n' "$cpu" > "/proc/irq/$number/smp_affinity_list"
+chrt --fifo --pid "$priority" "$thread"

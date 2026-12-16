@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=MiniCore ICM45686 and I2C5 interrupt scheduling
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/minicore-irq fead0000.i2c 6 90
+ExecStart=/usr/libexec/minicore-irq inv_icm45600 6 90
